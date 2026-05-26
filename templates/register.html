@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Register — ProxyBD{% endblock %}
+{% block body %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,rgba(0,229,255,.08) 0%,transparent 70%);">
+<div style="width:420px;">
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div style="font-size:2.5rem;font-weight:800;color:var(--accent);letter-spacing:-2px;">PROXY<span style="color:var(--accent2)">BD</span></div>
+    <div style="color:var(--muted);font-size:.85rem;margin-top:.4rem;" class="bangla">নতুন অ্যাকাউন্ট তৈরি করুন</div>
+  </div>
+  <div class="card">
+    <div class="card-title">📝 রেজিস্ট্রেশন</div>
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" name="username" required autofocus placeholder="আপনার username">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Phone (bKash)</label>
+          <input class="form-input" type="text" name="phone" placeholder="01XXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email (ঐচ্ছিক)</label>
+          <input class="form-input" type="email" name="email" placeholder="email@example.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" name="password" required placeholder="শক্তিশালী পাসওয়ার্ড দিন">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.75rem;" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
+    </form>
+    <div style="text-align:center;margin-top:1rem;color:var(--muted);font-size:.85rem;">
+      অ্যাকাউন্ট আছে? <a href="{{ url_for('user_login') }}" style="color:var(--accent)">লগইন করুন</a>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

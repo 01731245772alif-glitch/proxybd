@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Payments — Admin{% endblock %}
+{% block body %}
+<nav>
+  <div class="nav-brand">PROXY<span style="color:var(--accent2)">BD</span> <span style="font-size:.7rem;color:var(--muted);font-weight:400;">Admin</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('admin_proxy') }}">Proxy সেটিং</a>
+    <a href="{{ url_for('admin_plans') }}">Plans</a>
+    <a href="{{ url_for('admin_payments') }}" style="color:var(--accent)">Payments</a>
+    <a href="{{ url_for('admin_users') }}">Users</a>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="container">
+  <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem;">💳 Payment ম্যানেজমেন্ট</h2>
+  <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;">
+    {% for s,label in [('all','সব'),('pending','পেন্ডিং'),('approved','অনুমোদিত'),('rejected','বাতিল')] %}
+    <a href="?status={{ s }}" class="btn btn-sm {{ 'btn-primary' if status==s else 'btn-ghost' }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr><th>ইউজার</th><th>Plan</th><th>টাকা</th><th>bKash নম্বর</th><th>Transaction ID</th><th>সময়</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for p in payments %}
+      <tr>
+        <td class="mono" style="font-weight:700;">{{ p.user.username }}</td>
+        <td>{{ p.plan.name }}</td>
+        <td style="color:var(--success);font-weight:700;">৳{{ p.amount }}</td>
+        <td class="mono">{{ p.bkash_number }}</td>
+        <td class="mono" style="font-size:.8rem;color:var(--muted);">{{ p.transaction_id }}</td>
+        <td style="color:var(--muted);font-size:.8rem;">{{ p.submitted_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>
+          <span class="badge badge-{{ p.status }}">
+            {% if p.status=='pending' %}⏳ পেন্ডিং{% elif p.status=='approved' %}✅ অনুমোদিত{% else %}❌ বাতিল{% endif %}
+          </span>
+        </td>
+        <td>
+          {% if p.status=='pending' %}
+          <div style="display:flex;gap:.4rem;">
+            <form method="POST" action="{{ url_for('payment_action', pid=p.id) }}">
+              <input type="hidden" name="action" value="approve">
+              <button class="btn btn-success btn-sm" type="submit">✓ Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('payment_action', pid=p.id) }}">
+              <input type="hidden" name="action" value="reject">
+              <button class="btn btn-danger btn-sm" type="submit">✗ Reject</button>
+            </form>
+          </div>
+          {% else %}
+          <span style="color:var(--muted);font-size:.8rem;">{{ p.reviewed_at.strftime('%d/%m %H:%M') if p.reviewed_at }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not payments %}
+      <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:2rem;">কোনো payment নেই</td></tr>
+      {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Users — Admin{% endblock %}
+{% block body %}
+<nav>
+  <div class="nav-brand">PROXY<span style="color:var(--accent2)">BD</span> <span style="font-size:.7rem;color:var(--muted);font-weight:400;">Admin</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('admin_proxy') }}">Proxy সেটিং</a>
+    <a href="{{ url_for('admin_plans') }}">Plans</a>
+    <a href="{{ url_for('admin_payments') }}">Payments</a>
+    <a href="{{ url_for('admin_users') }}" style="color:var(--accent)">Users</a>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="container">
+  <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem;">👥 ইউজার ম্যানেজমেন্ট</h2>
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr><th>Username</th><th>Phone</th><th>Email</th><th>সাবস্ক্রিপশন</th><th>Bandwidth</th><th>যোগদান</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="mono" style="font-weight:700;">{{ u.username }}</td>
+        <td class="mono">{{ u.phone or '—' }}</td>
+        <td style="color:var(--muted);font-size:.8rem;">{{ u.email or '—' }}</td>
+        <td>
+          {% if u.subscription_end and u.subscription_end > now %}
+            <span class="badge badge-active">✅ সক্রিয়</span>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem;">{{ u.subscription_end.strftime('%d/%m/%Y') }} পর্যন্ত</div>
+          {% else %}
+            <span class="badge badge-expired">মেয়াদ শেষ</span>
+          {% endif %}
+        </td>
+        <td class="mono" style="color:var(--accent);">{{ "%.1f"|format(u.bandwidth_mb) }} MB</td>
+        <td style="color:var(--muted);font-size:.8rem;">{{ u.created_at.strftime('%d/%m/%Y') }}</td>
+        <td>
+          {% if u.subscription_end and u.subscription_end > now %}
+          <form method="POST" action="{{ url_for('toggle_user_subscription', uid=u.id) }}" onsubmit="return confirm('সাবস্ক্রিপশন বাতিল করবেন?')">
+            <button class="btn btn-danger btn-sm" type="submit">🚫 বাতিল</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

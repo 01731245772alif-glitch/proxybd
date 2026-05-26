@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ProxyBD{% endblock %}
+{% block body %}
+<nav>
+  <div class="nav-brand">PROXY<span style="color:var(--accent2)">BD</span></div>
+  <div class="nav-links">
+    <span style="color:var(--muted);font-size:.85rem;" class="bangla">স্বাগতম, {{ user.username }}</span>
+    <a href="{{ url_for('user_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="container">
+  <!-- Subscription Status -->
+  {% if user.subscription_end and user.subscription_end > now %}
+  <div class="card" style="border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05);">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="color:var(--success);font-weight:800;font-size:1.1rem;">✅ সাবস্ক্রিপশন সক্রিয়</div>
+        <div style="color:var(--muted);font-size:.85rem;margin-top:.3rem;" class="bangla">
+          মেয়াদ শেষ: {{ user.subscription_end.strftime('%d/%m/%Y %H:%M') }}
+          ({{ ((user.subscription_end - now).days) }} দিন বাকি)
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="color:var(--accent);font-size:.85rem;" class="bangla">মোট ব্যবহার</div>
+        <div style="font-weight:800;font-size:1.2rem;" class="mono">{{ "%.1f"|format(user.bandwidth_mb) }} MB</div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding:1rem;background:rgba(0,0,0,.3);border-radius:8px;">
+      <div style="color:var(--muted);font-size:.8rem;margin-bottom:.5rem;">🖥️ Windows App দিয়ে Connect করুন</div>
+      <div style="color:var(--text);font-size:.85rem;" class="bangla">
+        আপনার username ও password দিয়ে ProxyBD Windows App এ login করুন, তারপর Connect বাটন চাপুন।
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="border-color:rgba(239,68,68,.2);">
+    <div style="color:var(--danger);font-weight:800;">❌ কোনো সক্রিয় সাবস্ক্রিপশন নেই</div>
+    <div style="color:var(--muted);font-size:.85rem;margin-top:.3rem;" class="bangla">নিচে Plan কিনুন এবং bKash পেমেন্ট করুন।</div>
+  </div>
+  {% endif %}
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+    <!-- Buy Plan -->
+    <div class="card">
+      <div class="card-title">🛒 Plan কিনুন</div>
+      <form method="POST" action="{{ url_for('buy_plan') }}">
+        <div class="form-group">
+          <label class="form-label">Plan বেছে নিন</label>
+          <select class="form-input" name="plan_id" required>
+            {% for plan in plans %}
+            <option value="{{ plan.id }}">{{ plan.name }} — ৳{{ plan.price }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="card" style="background:#0f0f1a;border-color:rgba(0,229,255,.2);">
+          <div style="font-size:.8rem;color:var(--accent);font-weight:700;margin-bottom:.5rem;">bKash পেমেন্ট নির্দেশনা</div>
+          <div style="font-size:.82rem;color:var(--muted);line-height:1.8;" class="bangla">
+            ১. bKash থেকে Send Money করুন<br>
+            ২. নম্বর: <strong style="color:var(--text)">01XXXXXXXXX</strong><br>
+            ৩. Reference তে আপনার username লিখুন<br>
+            ৪. নিচে Transaction ID দিন
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">আপনার bKash নম্বর</label>
+          <input class="form-input mono" type="text" name="bkash_number" placeholder="01XXXXXXXXX" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transaction ID</label>
+          <input class="form-input mono" type="text" name="transaction_id" placeholder="8N7A6B5C4D" required>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;padding:.75rem;">📤 Payment জমা দিন</button>
+      </form>
+    </div>
+
+    <!-- Payment History -->
+    <div class="card">
+      <div class="card-title">📋 Payment ইতিহাস</div>
+      {% for p in payments %}
+      <div style="padding:.75rem;background:#0f0f1a;border-radius:8px;margin-bottom:.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:700;font-size:.9rem;">{{ p.plan.name }}</div>
+            <div style="color:var(--muted);font-size:.78rem;">{{ p.submitted_at.strftime('%d/%m/%Y %H:%M') }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="color:var(--success);font-weight:700;">৳{{ p.amount }}</div>
+            <span class="badge badge-{{ p.status }}">
+              {% if p.status=='pending' %}⏳ পেন্ডিং{% elif p.status=='approved' %}✅ অনুমোদিত{% else %}❌ বাতিল{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% if not payments %}
+      <div style="color:var(--muted);text-align:center;padding:2rem;font-size:.85rem;" class="bangla">কোনো payment নেই</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Admin{% endblock %}
+{% block body %}
+<nav>
+  <div class="nav-brand">PROXY<span style="color:var(--accent2)">BD</span> <span style="font-size:.7rem;color:var(--muted);font-weight:400;">Admin</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_dashboard') }}" style="color:var(--accent)">Dashboard</a>
+    <a href="{{ url_for('admin_proxy') }}">Proxy সেটিং</a>
+    <a href="{{ url_for('admin_plans') }}">Plans</a>
+    <a href="{{ url_for('admin_payments') }}">Payments</a>
+    <a href="{{ url_for('admin_users') }}">Users</a>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="container">
+  <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem;">📊 Dashboard</h2>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">{{ users|length }}</div>
+      <div class="stat-label">মোট ইউজার</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--success)">{{ active_users }}</div>
+      <div class="stat-label">সক্রিয় সাবস্ক্রিপশন</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--warning)">{{ pending_count }}</div>
+      <div class="stat-label">পেন্ডিং পেমেন্ট</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--accent2)">
+        {{ "%.1f"|format(users|sum(attribute='bandwidth_mb')/1024) }} GB
+      </div>
+      <div class="stat-label">মোট ব্যান্ডউইথ</div>
+    </div>
+  </div>
+
+  {% if proxy and proxy.host %}
+  <div class="card" style="border-color:rgba(0,229,255,.2);">
+    <div class="card-title">⚡ সক্রিয় Proxy</div>
+    <div class="mono" style="color:var(--accent);font-size:.9rem;">
+      {{ proxy.host }}:{{ proxy.port }} — আপডেট: {{ proxy.updated_at.strftime('%d/%m/%Y %H:%M') }}
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-danger">⚠️ Proxy সেটআপ করা হয়নি! <a href="{{ url_for('admin_proxy') }}" style="color:var(--accent)">এখনই সেট করুন</a></div>
+  {% endif %}
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <div class="card-title" style="margin-bottom:0;">সাম্প্রতিক পেমেন্ট</div>
+      <a href="{{ url_for('admin_payments') }}" class="btn btn-ghost btn-sm">সব দেখুন</a>
+    </div>
+    <table class="table">
+      <thead><tr><th>ইউজার</th><th>Plan</th><th>টাকা</th><th>bKash TxID</th><th>সময়</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for p in payments %}
+      <tr>
+        <td class="mono">{{ p.user.username }}</td>
+        <td>{{ p.plan.name }}</td>
+        <td style="color:var(--success)">৳{{ p.amount }}</td>
+        <td class="mono" style="font-size:.8rem;">{{ p.transaction_id }}</td>
+        <td style="color:var(--muted);font-size:.8rem;">{{ p.submitted_at.strftime('%d/%m %H:%M') }}</td>
+        <td>
+          <span class="badge badge-{{ p.status }}">
+            {% if p.status=='pending' %}পেন্ডিং{% elif p.status=='approved' %}অনুমোদিত{% else %}বাতিল{% endif %}
+          </span>
+        </td>
+        <td>
+          {% if p.status=='pending' %}
+          <form method="POST" action="{{ url_for('payment_action', pid=p.id) }}" style="display:inline;">
+            <input type="hidden" name="action" value="approve">
+            <button class="btn btn-success btn-sm" type="submit">✓</button>
+          </form>
+          <form method="POST" action="{{ url_for('payment_action', pid=p.id) }}" style="display:inline;">
+            <input type="hidden" name="action" value="reject">
+            <button class="btn btn-danger btn-sm" type="submit">✗</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

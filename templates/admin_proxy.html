@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Proxy সেটিং — Admin{% endblock %}
+{% block body %}
+<nav>
+  <div class="nav-brand">PROXY<span style="color:var(--accent2)">BD</span> <span style="font-size:.7rem;color:var(--muted);font-weight:400;">Admin</span></div>
+  <div class="nav-links">
+    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('admin_proxy') }}" style="color:var(--accent)">Proxy সেটিং</a>
+    <a href="{{ url_for('admin_plans') }}">Plans</a>
+    <a href="{{ url_for('admin_payments') }}">Payments</a>
+    <a href="{{ url_for('admin_users') }}">Users</a>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</nav>
+<div class="container" style="max-width:600px;">
+  <h2 style="font-size:1.4rem;font-weight:800;margin-bottom:1.5rem;">⚙️ Proxy সেটিং</h2>
+  <div class="card" style="border-color:rgba(0,229,255,.2);">
+    <div class="card-title">SOCKS5 Proxy কনফিগারেশন</div>
+    <div class="alert alert-danger" style="margin-bottom:1rem;">
+      🔒 এই তথ্য সম্পূর্ণ সুরক্ষিত। ইউজাররা কখনো দেখতে পাবে না।
+    </div>
+    <form method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Proxy Host / IP</label>
+          <input class="form-input mono" type="text" name="host" value="{{ proxy.host }}" placeholder="123.45.67.89" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Port</label>
+          <input class="form-input mono" type="number" name="port" value="{{ proxy.port }}" placeholder="1080" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input mono" type="text" name="username" value="{{ proxy.username }}" placeholder="proxy_user">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input mono" type="text" name="password" value="{{ proxy.password }}" placeholder="proxy_pass">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center;padding:.75rem;">💾 সেভ করুন</button>
+    </form>
+    {% if proxy.updated_at %}
+    <div style="margin-top:1rem;color:var(--muted);font-size:.8rem;">সর্বশেষ আপডেট: {{ proxy.updated_at.strftime('%d/%m/%Y %H:%M') }}</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="card-title">📋 কিভাবে কাজ করে</div>
+    <ul style="color:var(--muted);font-size:.85rem;line-height:2;">
+      <li>✅ ইউজার app দিয়ে connect করলে এই proxy ব্যবহার হবে</li>
+      <li>✅ আপনি যেকোনো সময় proxy পরিবর্তন করতে পারবেন</li>
+      <li>✅ পরিবর্তনের পর সব ইউজার স্বয়ংক্রিয়ভাবে নতুন proxy পাবে</li>
+      <li>🔒 Proxy credentials কখনো ইউজারের কাছে দৃশ্যমান হবে না</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
